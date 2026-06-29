@@ -7,22 +7,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { formatCurrency } from "@/lib/format-currency"
+import type { InvoiceItem } from "@/lib/notion-invoice"
+import type { Invoice } from "@/lib/notion-invoice"
 
 interface InvoiceItemsProps {
-  serviceItems: string[]
+  items: InvoiceItem[]
+  currency: Invoice["currency"]
 }
 
-// 서비스 항목 테이블 컴포넌트 — 각 항목을 행으로 표시
-export function InvoiceItems({ serviceItems }: InvoiceItemsProps) {
-  // ── 빈 상태(Empty State) UI ──
-  if (serviceItems.length === 0) {
+export function InvoiceItems({ items, currency }: InvoiceItemsProps) {
+  if (items.length === 0) {
     return (
       <div
         className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border py-14 text-center"
         role="status"
         aria-label="서비스 항목 없음"
       >
-        {/* 빈 상태 아이콘 */}
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted dark:bg-muted/50">
           <FileX className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
         </div>
@@ -39,31 +40,44 @@ export function InvoiceItems({ serviceItems }: InvoiceItemsProps) {
   }
 
   return (
-    // 테이블 컨테이너: 테두리와 둥근 모서리로 섹션 구분
     <div className="overflow-hidden rounded-xl border border-border">
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/40 hover:bg-muted/40 dark:bg-muted/20">
-            {/* 번호 열: 좁은 너비로 고정 */}
             <TableHead className="w-14 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               #
             </TableHead>
-            {/* 서비스 항목 열: 나머지 공간 차지 */}
             <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              서비스 항목
+              항목명
+            </TableHead>
+            <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              단가
+            </TableHead>
+            <TableHead className="w-16 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              수량
+            </TableHead>
+            <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              금액
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {serviceItems.map((item, index) => (
-            <TableRow key={index} className="hover:bg-muted/30 dark:hover:bg-muted/20">
-              {/* 순번: 회색으로 구분 */}
+          {items.map((item, index) => (
+            <TableRow key={item.id} className="hover:bg-muted/30 dark:hover:bg-muted/20">
               <TableCell className="text-center text-sm text-muted-foreground">
                 {index + 1}
               </TableCell>
-              {/* 서비스 항목 내용 */}
-              <TableCell className="py-3 font-medium text-foreground whitespace-normal">
-                {item}
+              <TableCell className="py-3 font-medium text-foreground">
+                {item.name}
+              </TableCell>
+              <TableCell className="text-right text-sm tabular-nums text-muted-foreground">
+                {formatCurrency(item.unitPrice, currency)}
+              </TableCell>
+              <TableCell className="text-center text-sm text-muted-foreground">
+                {item.quantity}
+              </TableCell>
+              <TableCell className="text-right text-sm font-semibold tabular-nums text-foreground">
+                {formatCurrency(item.amount, currency)}
               </TableCell>
             </TableRow>
           ))}

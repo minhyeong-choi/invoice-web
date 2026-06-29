@@ -151,6 +151,60 @@ function parsePageToInvoice(page: PageObjectResponse): Invoice {
   }
 }
 
+// 항목 DB의 개별 항목 타입
+export interface InvoiceItem {
+  id: string
+  name: string      // 항목명 (title)
+  unitPrice: number // 단가
+  quantity: number  // 수량
+  amount: number    // 금액 (단가 × 수량)
+}
+
+// 단일 항목 페이지를 Notion pages API로 조회
+async function fetchItemPage(pageId: string, apiKey: string): Promise<InvoiceItem | null> {
+  try {
+    const response = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Notion-Version": "2022-06-28",
+      },
+      cache: "no-store",
+    })
+
+    if (!response.ok) return null
+
+    const page = (await response.json()) as PageObjectResponse
+    const props = page.properties as Record<string, unknown>
+
+    const unitPrice = extractNumber(props["단가"])
+    const quantity = extractNumber(props["수량"])
+    const amountFromFormula = extractFormula(props["금액"])
+    // formula가 0이면 단가 × 수량으로 직접 계산
+    const amount = amountFromFormula > 0 ? amountFromFormula : unitPrice * quantity
+
+    return {
+      id: page.id,
+      name: extractTitle(props["항목명"]),
+      unitPrice,
+      quantity,
+      amount,
+    }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 인보이스 relation에서 가져온 항목 ID 목록으로 Items DB 상세를 조회합니다.
+ */
+export async function fetchInvoiceItems(itemIds: string[]): Promise<InvoiceItem[]> {
+  const apiKey = process.env.NOTION_API_KEY
+  if (!apiKey || itemIds.length === 0) return []
+
+  const results = await Promise.all(itemIds.map((id) => fetchItemPage(id, apiKey)))
+  return results.filter((item): item is InvoiceItem => item !== null)
+}
+
 /**
  * 인보이스 번호로 견적서를 조회합니다. (내부 구현)
  * @notionhq/client v5의 dataSources.query는 일반 Notion 데이터베이스를

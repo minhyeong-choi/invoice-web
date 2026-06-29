@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from "next/server"
 import * as ReactPDF from "@react-pdf/renderer"
 import { createElement } from "react"
 import type { ReactElement } from "react"
-import { getInvoiceById } from "@/lib/notion-invoice"
+import { getInvoiceById, fetchInvoiceItems } from "@/lib/notion-invoice"
+import type { InvoiceItem } from "@/lib/notion-invoice"
 import { formatCurrency } from "@/lib/format-currency"
 import { ISSUER_NAME, ISSUER_CONTACT } from "@/lib/constants"
 import type { Invoice } from "@/lib/notion-invoice"
@@ -127,16 +128,35 @@ const styles = StyleSheet.create({
     borderBottom: "1 solid #f3f4f6",
   },
   tableIndexCell: {
-    width: 32,
+    width: 24,
     color: "#9ca3af",
-    fontSize: 10,
+    fontSize: 9,
   },
   tableItemCell: {
     flex: 1,
     fontSize: 10,
   },
-  tableHeaderText: {
+  tableNumCell: {
+    width: 80,
+    textAlign: "right",
     fontSize: 9,
+    color: "#374151",
+  },
+  tableQtyCell: {
+    width: 36,
+    textAlign: "center",
+    fontSize: 9,
+    color: "#374151",
+  },
+  tableAmountCell: {
+    width: 90,
+    textAlign: "right",
+    fontSize: 9,
+    fontWeight: "bold",
+    color: "#111",
+  },
+  tableHeaderText: {
+    fontSize: 8,
     fontWeight: "bold",
     color: "#6b7280",
   },
@@ -209,7 +229,8 @@ function formatDateForPdf(isoDate: string): string {
  * Document를 createElement로 직접 생성하여 반환합니다.
  */
 function buildInvoicePdfElement(
-  invoice: Invoice
+  invoice: Invoice,
+  items: InvoiceItem[]
 ): ReactElement<ReactPDF.DocumentProps> {
   const taxRateLabel = `부가세 (${Math.round(invoice.taxRate * 100)}%)`
 
@@ -311,32 +332,26 @@ function buildInvoicePdfElement(
         )
       ),
 
-      // 서비스 항목 테이블
+      // 서비스 항목 테이블 (항목명 / 단가 / 수량 / 금액)
       createElement(Text, { style: styles.sectionTitle }, "서비스 항목"),
       createElement(
         View,
         { style: styles.tableHeader },
-        createElement(
-          Text,
-          { style: [styles.tableHeaderText, styles.tableIndexCell] },
-          "#"
-        ),
-        createElement(
-          Text,
-          { style: [styles.tableHeaderText, styles.tableItemCell] },
-          "항목명"
-        )
+        createElement(Text, { style: [styles.tableHeaderText, styles.tableIndexCell] }, "#"),
+        createElement(Text, { style: [styles.tableHeaderText, styles.tableItemCell] }, "항목명"),
+        createElement(Text, { style: [styles.tableHeaderText, styles.tableNumCell] }, "단가"),
+        createElement(Text, { style: [styles.tableHeaderText, styles.tableQtyCell] }, "수량"),
+        createElement(Text, { style: [styles.tableHeaderText, styles.tableAmountCell] }, "금액")
       ),
-      ...invoice.serviceItems.map((item, index) =>
+      ...(items.length > 0 ? items : []).map((item, index) =>
         createElement(
           View,
-          { key: String(index), style: styles.tableRow },
-          createElement(
-            Text,
-            { style: styles.tableIndexCell },
-            String(index + 1)
-          ),
-          createElement(Text, { style: styles.tableItemCell }, item)
+          { key: item.id, style: styles.tableRow },
+          createElement(Text, { style: styles.tableIndexCell }, String(index + 1)),
+          createElement(Text, { style: styles.tableItemCell }, item.name),
+          createElement(Text, { style: styles.tableNumCell }, formatCurrency(item.unitPrice, invoice.currency)),
+          createElement(Text, { style: styles.tableQtyCell }, String(item.quantity)),
+          createElement(Text, { style: styles.tableAmountCell }, formatCurrency(item.amount, invoice.currency))
         )
       ),
 
@@ -390,7 +405,6 @@ export async function GET(
   // Next.js 16: params를 await로 언래핑
   const { id } = await params
 
-  // 견적서 데이터 조회
   const invoice = await getInvoiceById(id)
 
   if (!invoice) {
@@ -400,9 +414,10 @@ export async function GET(
     )
   }
 
+  const items = await fetchInvoiceItems(invoice.itemIds)
+
   try {
-    // React PDF 문서를 Buffer로 렌더링
-    const pdfBuffer = await renderToBuffer(buildInvoicePdfElement(invoice))
+    const pdfBuffer = await renderToBuffer(buildInvoicePdfElement(invoice, items))
 
     // Buffer → Uint8Array 변환 (NextResponse BodyInit 요구사항)
     const uint8Array = new Uint8Array(pdfBuffer)

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
-import { getInvoiceById } from "@/lib/notion-invoice"
+import { getInvoiceById, fetchInvoiceItems } from "@/lib/notion-invoice"
 import { InvoiceHeader } from "@/components/invoice/invoice-header"
 import { InvoiceItems } from "@/components/invoice/invoice-items"
 import { InvoiceSummary } from "@/components/invoice/invoice-summary"
@@ -35,10 +35,12 @@ export default async function InvoicePage({ params }: PageProps) {
   const { id } = await params
   const invoice = await getInvoiceById(id)
 
-  // 견적서가 없으면 invoice [id] 범위의 not-found 페이지 표시
   if (!invoice) {
     notFound()
   }
+
+  // 인보이스 relation에서 연결된 항목 DB 조회
+  const items = await fetchInvoiceItems(invoice.itemIds)
 
   return (
     <>
@@ -74,7 +76,7 @@ export default async function InvoicePage({ params }: PageProps) {
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">
             서비스 항목
           </h2>
-          <InvoiceItems serviceItems={invoice.serviceItems} />
+          <InvoiceItems items={items} currency={invoice.currency} />
         </section>
 
         <Separator />
