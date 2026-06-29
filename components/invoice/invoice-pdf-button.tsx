@@ -6,14 +6,12 @@ import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 
 interface InvoicePdfButtonProps {
-  invoiceId: string      // Notion 페이지 ID (API 호출에 사용)
-  invoiceNumber: string  // 다운로드 파일명에 사용 (예: INV-0001.pdf)
+  invoiceNumber: string  // 인보이스 번호 (API 호출 및 파일명에 사용, 예: inv-2025-001)
 }
 
 // PDF 다운로드 버튼 — 클라이언트 컴포넌트
 // 인쇄 시 print:hidden으로 숨겨짐 (인쇄본에는 버튼 불필요)
 export function InvoicePdfButton({
-  invoiceId,
   invoiceNumber,
 }: InvoicePdfButtonProps) {
   const [isLoading, setIsLoading] = useState(false)
@@ -23,7 +21,7 @@ export function InvoicePdfButton({
 
     try {
       // TODO: PDF 생성 API 연동 (/api/invoice/[id]/pdf)
-      const response = await fetch(`/api/invoice/${invoiceId}/pdf`)
+      const response = await fetch(`/api/invoice/${invoiceNumber}/pdf`)
 
       if (!response.ok) {
         throw new Error(`PDF 생성 실패: ${response.status}`)

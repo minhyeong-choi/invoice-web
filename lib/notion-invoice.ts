@@ -11,12 +11,14 @@ export interface Invoice {
   issueDate: string // 발행일 (ISO 8601)
   dueDate: string // 마감일 (ISO 8601)
   subtotal: number // 공급가액
-  taxRate: number // 세율 (기본 0.1)
-  taxAmount: number // 부가세액
-  totalAmount: number // 합계금액
+  taxRate: number // 세율 (0.1 = 10%)
+  taxAmount: number // 부가세액 (formula: 공급가액 × 세율)
+  totalAmount: number // 합계금액 (총금액 number 필드 우선, 없으면 formula 폴백)
   currency: "KRW" | "USD" | "EUR" // 통화
-  status: "초안" | "발행됨" | "일부납부" | "완납" | "취소" // 상태
+  // 실제 DB 상태 옵션: 대기(To-do) / 거절(In progress) / 승인(Complete)
+  status: "대기" | "거절" | "승인"
   serviceItems: string[] // 서비스 항목 (multi_select)
+  itemIds: string[] // 항목 relation — Items DB 페이지 ID 목록
   isPaid: boolean // 결제 확인 여부
 }
 
@@ -101,15 +103,32 @@ function extractCheckbox(prop: unknown): boolean {
   return (prop as unknown as { checkbox: boolean }).checkbox === true
 }
 
+// relation 타입에서 연결된 페이지 ID 목록 추출
+function extractRelation(prop: unknown): string[] {
+  if (!hasType(prop, "relation")) return []
+  const items = (prop as unknown as { relation: Array<{ id: string }> }).relation
+  return Array.isArray(items) ? items.map((item) => item.id) : []
+}
+
 // Notion 페이지 객체를 Invoice 타입으로 변환
 function parsePageToInvoice(page: PageObjectResponse): Invoice {
   const props = page.properties as Record<string, unknown>
 
   const currency = extractSelect(props["통화"]) as Invoice["currency"]
-  // 상태는 select 또는 status 타입 모두 지원
+  // 상태는 Notion status 타입 (select 폴백 포함)
   const statusRaw =
-    extractSelect(props["상태"]) || extractStatus(props["상태"])
-  const status = statusRaw as Invoice["status"]
+    extractStatus(props["상태"]) || extractSelect(props["상태"])
+  // 실제 DB 상태 옵션: 대기 / 거절 / 승인
+  const VALID_STATUSES: Invoice["status"][] = ["대기", "거절", "승인"]
+  const status = VALID_STATUSES.includes(statusRaw as Invoice["status"])
+    ? (statusRaw as Invoice["status"])
+    : "대기"
+
+  // 총금액(number 필드)을 우선 사용하고, 없으면 합계금액(formula) 폴백
+  // — 공급가액이 비어있을 때 formula가 0을 반환하므로 총금액이 더 신뢰성 높음
+  const totalFromNumber = extractNumber(props["총금액"])
+  const totalFromFormula = extractFormula(props["합계금액"])
+  const totalAmount = totalFromNumber > 0 ? totalFromNumber : totalFromFormula
 
   return {
     id: page.id,
@@ -121,16 +140,13 @@ function parsePageToInvoice(page: PageObjectResponse): Invoice {
     subtotal: extractNumber(props["공급가액"]),
     taxRate: extractNumber(props["세율"]),
     taxAmount: extractFormula(props["부가세액"]),
-    totalAmount: extractFormula(props["합계금액"]),
+    totalAmount,
     currency: (["KRW", "USD", "EUR"].includes(currency)
       ? currency
       : "KRW") as Invoice["currency"],
-    status: (
-      ["초안", "발행됨", "일부납부", "완납", "취소"].includes(status)
-        ? status
-        : "초안"
-    ) as Invoice["status"],
+    status,
     serviceItems: extractMultiSelect(props["서비스 항목"]),
+    itemIds: extractRelation(props["항목"]),
     isPaid: extractCheckbox(props["결제 확인"] ?? props["결제 완료 여부"]),
   }
 }

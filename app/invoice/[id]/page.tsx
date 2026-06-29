@@ -60,7 +60,6 @@ export default async function InvoicePage({ params }: PageProps) {
         {/* 상단 액션 영역: PDF 다운로드 버튼 */}
         <div className="flex justify-end print:hidden">
           <InvoicePdfButton
-            invoiceId={invoice.id}
             invoiceNumber={invoice.invoiceNumber}
           />
         </div>
