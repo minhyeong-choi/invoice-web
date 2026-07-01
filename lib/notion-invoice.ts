@@ -111,7 +111,7 @@ function extractRelation(prop: unknown): string[] {
 }
 
 // Notion 페이지 객체를 Invoice 타입으로 변환
-function parsePageToInvoice(page: PageObjectResponse): Invoice {
+export function parsePageToInvoice(page: PageObjectResponse): Invoice {
   const props = page.properties as Record<string, unknown>
 
   const currency = extractSelect(props["통화"]) as Invoice["currency"]
