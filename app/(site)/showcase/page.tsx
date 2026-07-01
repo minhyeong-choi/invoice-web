@@ -1,12 +1,12 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { TypographyShowcase } from "@/app/showcase/sections/typography"
-import { ButtonsShowcase } from "@/app/showcase/sections/buttons"
-import { CardsShowcase } from "@/app/showcase/sections/cards"
-import { BadgesShowcase } from "@/app/showcase/sections/badges"
-import { FormsShowcase } from "@/app/showcase/sections/forms"
-import { OverlaysShowcase } from "@/app/showcase/sections/overlays"
-import { FeedbackShowcase } from "@/app/showcase/sections/feedback"
-import { DataShowcase } from "@/app/showcase/sections/data"
+import { TypographyShowcase } from "@/app/(site)/showcase/sections/typography"
+import { ButtonsShowcase } from "@/app/(site)/showcase/sections/buttons"
+import { CardsShowcase } from "@/app/(site)/showcase/sections/cards"
+import { BadgesShowcase } from "@/app/(site)/showcase/sections/badges"
+import { FormsShowcase } from "@/app/(site)/showcase/sections/forms"
+import { OverlaysShowcase } from "@/app/(site)/showcase/sections/overlays"
+import { FeedbackShowcase } from "@/app/(site)/showcase/sections/feedback"
+import { DataShowcase } from "@/app/(site)/showcase/sections/data"
 
 const TABS = [
   { value: "typography", label: "타이포그래피", component: TypographyShowcase },

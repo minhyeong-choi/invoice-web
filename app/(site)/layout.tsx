@@ -4,7 +4,7 @@ import { Providers } from "@/components/providers"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SITE_NAME, SITE_DESCRIPTION } from "@/lib/constants"
-import "./globals.css"
+import "../globals.css"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
