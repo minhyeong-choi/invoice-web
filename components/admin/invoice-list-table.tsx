@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { InvoiceStatus } from "@/components/invoice/invoice-status"
+import { CopyLinkButton } from "@/components/admin/copy-link-button"
 import { formatCurrency } from "@/lib/format-currency"
 import type { InvoiceListItem } from "@/lib/notion-invoice-list"
 
@@ -76,6 +77,7 @@ export function InvoiceListTable({ items, nextCursor, hasMore }: InvoiceListTabl
                 <TableCell>{formatDate(item.issueDate)}</TableCell>
                 <TableCell>{formatDate(item.dueDate)}</TableCell>
                 <TableCell className="text-right">
+                  <CopyLinkButton invoiceNumber={item.invoiceNumber} />
                   <Button
                     asChild
                     variant="ghost"

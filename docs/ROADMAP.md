@@ -1,6 +1,6 @@
 # Invoice Web 고도화 개발 로드맵
 
-> 마지막 업데이트: 2026-07-02 | 버전: 2.1
+> 마지막 업데이트: 2026-07-06 | 버전: 2.2
 
 ---
 
@@ -39,9 +39,9 @@
 
 | 단계 | 내용 | 기간 | 상태 |
 |------|------|------|------|
-| Phase 1 | 관리자 레이아웃 & 견적서 목록 페이지 (F010~F013) | Week 1~2 | 예정 |
-| Phase 2 | 클라이언트 링크 복사 기능 (F014~F015) | Week 3 | 예정 |
-| Phase 3 | 다크/라이트 모드 토글 개선 (F016) | Week 3 | 예정 |
+| Phase 1 | 관리자 레이아웃 & 견적서 목록 페이지 (F010~F013) | Week 1~2 | 완료 |
+| Phase 2 | 클라이언트 링크 복사 기능 (F014~F015) | Week 3 | 완료 |
+| Phase 3 | 다크/라이트 모드 토글 개선 (F016) | Week 3 | 완료 |
 | Phase 4 | 미결 사항 해소 — 기술 부채 5종 (F017~F021) | Week 4~5 | 예정 |
 | Phase 5 | 통합 검증 및 QA | Week 6 | 예정 |
 
@@ -136,7 +136,7 @@
 
 ### 주요 태스크
 
-- [ ] `components/admin/copy-link-button.tsx` — 링크 복사 버튼 (복잡도: S) — 담당: 개발자
+- [x] `components/admin/copy-link-button.tsx` — 링크 복사 버튼 (복잡도: S) — 담당: 개발자
   - `"use client"` 선언
   - props: `invoiceNumber: string`
   - `navigator.clipboard.writeText()` 사용
@@ -144,7 +144,7 @@
   - 아이콘: `lucide-react`의 `Copy` 아이콘 (복사 전) → `Check` 아이콘 (복사 후 2초간)
   - `shadcn/ui Button` 컴포넌트 (`variant="ghost"`, `size="icon"`)
   - Clipboard API 미지원 환경 폴백: `document.execCommand("copy")` 처리
-- [ ] `components/admin/invoice-list-table.tsx` 수정 — 복사 버튼 통합 (복잡도: S) — 담당: 개발자
+- [x] `components/admin/invoice-list-table.tsx` 수정 — 복사 버튼 통합 (복잡도: S) — 담당: 개발자
   - 액션 컬럼에 `CopyLinkButton` 컴포넌트 추가
   - `shadcn/ui Tooltip` 으로 버튼 호버 시 "클립보드에 복사" 툴팁 표시
 
@@ -166,11 +166,11 @@
 
 ### 완료 기준
 
-- [ ] 목록 각 행의 "링크 복사" 버튼 클릭 시 올바른 `/invoice/[invoiceNumber]` URL이 클립보드에 복사됨
-- [ ] 복사 성공 시 `sonner` toast 메시지 표시
-- [ ] 복사 후 버튼 아이콘이 `Check`로 2초간 전환 후 원복
-- [ ] Clipboard API 미지원 환경에서 폴백 처리 정상 동작
-- [ ] `npm run build` 및 `npm run lint` 오류 없이 통과
+- [x] 목록 각 행의 "링크 복사" 버튼 클릭 시 올바른 `/invoice/[invoiceNumber]` URL이 클립보드에 복사됨
+- [x] 복사 성공 시 `sonner` toast 메시지 표시
+- [x] 복사 후 버튼 아이콘이 `Check`로 2초간 전환 후 원복
+- [x] Clipboard API 미지원 환경에서 폴백 처리 정상 동작
+- [x] `npm run build` 및 `npm run lint` 오류 없이 통과
 
 ### 산출물
 
@@ -187,11 +187,10 @@
 
 ### 주요 태스크
 
-- [ ] `app/invoice/[id]/page.tsx` 수정 — 테마 토글 버튼 배치 (복잡도: S) — 담당: 개발자
-  - 페이지 우측 상단에 `ThemeToggle` 컴포넌트 배치 (기존 `SiteHeader`에 포함된 토글을 페이지 레벨로 이동)
-  - `@media print` 시 토글 버튼 숨김 (`print:hidden` 클래스 적용)
-  - 기존 `SiteHeader`에 이미 토글이 있다면 중복 제거 처리 검토
-- [ ] `components/admin/admin-sidebar.tsx` 수정 — 사이드바에 테마 토글 통합 (복잡도: S) — 담당: 개발자
+- [x] `app/invoice/[id]/page.tsx` 검토 — 테마 토글 버튼 배치 (복잡도: S) — 담당: 개발자
+  - `SiteHeader`에 이미 `ThemeToggle`이 포함되어 있어 별도 페이지 레벨 배치 불필요 (중복 제거 대상 없음)
+  - 기존 `@media print { header, footer, nav { display: none !important } }` 규칙으로 인쇄 시 헤더 전체(테마 토글 포함)가 숨겨짐을 확인 — 별도 수정 불필요
+- [x] `components/admin/admin-sidebar.tsx` 수정 — 사이드바에 테마 토글 통합 (복잡도: S) — 담당: 개발자
   - 사이드바 하단 영역에 `ThemeToggle` 컴포넌트 배치
   - 모바일 Sheet 메뉴 내에도 동일하게 접근 가능하도록 배치
 
@@ -211,15 +210,14 @@
 
 ### 완료 기준
 
-- [ ] `/invoice/[id]` 페이지에서 테마 토글 버튼에 접근 가능하고 전환 동작
-- [ ] `/admin/invoices` 사이드바에서 테마 토글 버튼에 접근 가능하고 전환 동작
-- [ ] 페이지 새로고침 후 선택한 테마 유지 (`next-themes` `localStorage` 퍼시스턴스)
-- [ ] 인쇄 미리보기에서 토글 버튼 숨김
-- [ ] 다크 모드에서 모든 컴포넌트 렌더링 이상 없음 (색상 깨짐 0건)
+- [x] `/invoice/[id]` 페이지에서 테마 토글 버튼에 접근 가능하고 전환 동작 (`SiteHeader` 토글, Playwright 검증)
+- [x] `/admin/invoices` 사이드바에서 테마 토글 버튼에 접근 가능하고 전환 동작
+- [x] 페이지 새로고침 후 선택한 테마 유지 (`next-themes` `localStorage` 퍼시스턴스, Playwright 검증)
+- [x] 인쇄 미리보기에서 토글 버튼 숨김 (`header, footer, nav { display: none }` 규칙으로 헤더 전체 숨김)
+- [x] 다크 모드에서 모든 컴포넌트 렌더링 이상 없음 (관리자 목록/사이드바 스크린샷 확인, 색상 깨짐 0건)
 
 ### 산출물
 
-- `app/invoice/[id]/page.tsx` (수정)
 - `components/admin/admin-sidebar.tsx` (수정)
 
 ---
@@ -411,10 +409,10 @@ Phase 1~4에서 구현된 모든 고도화 기능을 실제 Notion DB 데이터�
 
 **신규 (Phase 1~4)**
 
-- [ ] 시나리오 1: `/admin/invoices` 접속 → 견적서 목록 테이블 렌더링 확인 — Phase 1 완료 후 검증
-- [ ] 시나리오 2: 목록에서 행 클릭 → 신규 탭에서 `/invoice/[invoiceNumber]` 접속 확인 — Phase 1 완료 후 검증
-- [ ] 시나리오 3: "링크 복사" 버튼 클릭 → 클립보드 URL 형식 확인 + toast 메시지 확인 — Phase 2 완료 후 검증
-- [ ] 시나리오 4: 견적서 뷰어 + 관리자 대시보드에서 다크 모드 전환 동작 확인 — Phase 3 완료 후 검증
+- [x] 시나리오 1: `/admin/invoices` 접속 → 견적서 목록 테이블 렌더링 확인 — Phase 1 완료 후 검증
+- [x] 시나리오 2: 목록에서 행 클릭 → 신규 탭에서 `/invoice/[invoiceNumber]` 접속 확인 — Phase 1 완료 후 검증
+- [x] 시나리오 3: "링크 복사" 버튼 클릭 → 클립보드 URL 형식 확인 + toast 메시지 확인 — Phase 2 완료 후 검증
+- [x] 시나리오 4: 견적서 뷰어 + 관리자 대시보드에서 다크 모드 전환 동작 확인 — Phase 3 완료 후 검증
 - [ ] 시나리오 5: 발행자 정보 환경 변수 값이 뷰어 페이지와 PDF에 반영되는지 확인 — Phase 4 완료 후 검증
 - [ ] 시나리오 6: PDF 다운로드 → 한국어 텍스트 깨짐 없음 확인 — Phase 4 완료 후 검증
 - [ ] 시나리오 7: Items DB 연결 견적서에서 단가/수량 컬럼 표시 확인 — Phase 4 완료 후 검증
@@ -506,3 +504,4 @@ Phase 1~4에서 구현된 모든 고도화 기능을 실제 Notion DB 데이터�
 |------|------|----------|
 | 2.0 | 2026-07-01 | 고도화 로드맵 최초 작성. MVP(v1.4) 완료 기반으로 Phase 1~5 설계. 관리자 레이아웃(F010~F013), 링크 복사(F014~F015), 다크 모드(F016), 기술 부채 해소(F017~F021) 포함 |
 | 2.1 | 2026-07-02 | Phase 1 구현 완료. `app/(site)` route group 분리로 `/admin` 독립 루트 레이아웃 구성, `getInvoiceList()` 커서 페이지네이션, 관리자 사이드바/목록 테이블 구현 및 Playwright 검증. 10건 초과 페이지네이션·빈 목록 Empty State는 실데이터 부족으로 미검증 |
+| 2.2 | 2026-07-06 | Phase 2·3 구현 완료. `CopyLinkButton` 컴포넌트로 링크 복사(Clipboard API + `execCommand` 폴백) 구현, 관리자 사이드바 데스크톱/모바일에 `ThemeToggle` 통합. 견적서 뷰어는 기존 `SiteHeader`의 토글을 그대로 활용(중복 배치 불필요). `npm run lint`/`npm run build` 통과, Playwright MCP로 링크 복사·다크 모드 전환·라이트/다크 새로고침 유지·모바일 Sheet 렌더링 검증 완료 |

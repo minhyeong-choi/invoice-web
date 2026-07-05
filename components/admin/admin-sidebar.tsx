@@ -12,6 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { SITE_NAME } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 
@@ -62,6 +63,10 @@ export function AdminSidebar() {
         <div className="flex-1 p-3">
           <AdminNavLinks />
         </div>
+        <div className="flex items-center justify-between border-t border-sidebar-border p-3">
+          <span className="text-sm text-sidebar-foreground/80">테마</span>
+          <ThemeToggle />
+        </div>
       </aside>
 
       {/* 모바일 상단 바 + Sheet */}
@@ -79,6 +84,10 @@ export function AdminSidebar() {
             </SheetHeader>
             <div className="mt-6 px-3">
               <AdminNavLinks onNavigate={() => setOpen(false)} />
+            </div>
+            <div className="mt-6 flex items-center justify-between border-t border-sidebar-border px-3 pt-4">
+              <span className="text-sm text-sidebar-foreground/80">테마</span>
+              <ThemeToggle />
             </div>
           </SheetContent>
         </Sheet>
